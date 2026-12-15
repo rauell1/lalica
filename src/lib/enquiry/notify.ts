@@ -50,7 +50,7 @@ const defaultTransport: EmailTransport = async ({ to, from, replyTo, subject, te
   });
   if (result.error) {
     throw new Error(
-      `Resend rejected the message: ${result.error.name ?? result.error.message}`,
+      `Resend rejected the message: ${result.error.name}: ${result.error.message}`,
     );
   }
 };
