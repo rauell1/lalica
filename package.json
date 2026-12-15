@@ -63,5 +63,8 @@
   },
   "engines": {
     "node": ">=20.9.0"
+  },
+  "overrides": {
+    "@vercel/cli-config": "0.5.1"
   }
 }
