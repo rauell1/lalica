@@ -14,15 +14,24 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const env = getServerEnv();
 
+  // A failed content read drops only that section, so search engines always
+  // get the fixed pages instead of a 500 for the whole sitemap.
+  const safe = async <T,>(read: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await read();
+    } catch {
+      return fallback;
+    }
+  };
   const [services, projects, csrStories, news, projectCount, csrCount, newsCount] =
     await Promise.all([
-      listPublishedCached("service"),
-      listPublishedCached("project"),
-      listPublishedCached("csr_story"),
-      listPublishedCached("news"),
-      countPublishedCached("project"),
-      countPublishedCached("csr_story"),
-      countPublishedCached("news"),
+      safe(() => listPublishedCached("service"), []),
+      safe(() => listPublishedCached("project"), []),
+      safe(() => listPublishedCached("csr_story"), []),
+      safe(() => listPublishedCached("news"), []),
+      safe(() => countPublishedCached("project"), 0),
+      safe(() => countPublishedCached("csr_story"), 0),
+      safe(() => countPublishedCached("news"), 0),
     ]);
 
   const staticEntries = ["", "/about", "/services", "/contact", "/privacy"].map(
