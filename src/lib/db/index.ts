@@ -26,6 +26,23 @@ export type Db = NeonHttpDatabase<typeof schema>;
 export type Schema = typeof schema;
 export type AppDb = PostgresJsDatabase<typeof schema>;
 
+/**
+ * Shared postgres.js options for both runtime connections.
+ *
+ * Neon's connection strings include channel_binding=require. postgres.js 4
+ * enforces it, but Cloudflare Workers sockets do not expose the server
+ * certificate it needs, so every query failed with CHANNEL_BINDING_REQUIRED.
+ * "prefer" overrides the URL: it still binds where the runtime can, and
+ * Workers always verify the server certificate.
+ */
+const CLIENT_OPTIONS = {
+  max: 1,
+  prepare: false,
+  connect_timeout: 10,
+  idle_timeout: 20,
+  channel_binding: "prefer",
+} as const;
+
 function createDb(): Db {
   const url = process.env.DATABASE_URL;
   if (!url) {
@@ -45,10 +62,7 @@ function createDb(): Db {
     // transaction mode does not support them. The runtime query builder API
     // is compatible with the Neon HTTP database type.
     const client = postgres(url, {
-      max: 1,
-      prepare: false,
-      connect_timeout: 10,
-      idle_timeout: 20,
+      ...CLIENT_OPTIONS,
     });
     setScoped("lalica.sql", client);
     return drizzlePostgresJs(client, {
@@ -88,10 +102,7 @@ function getAppDb(): AppDb {
       );
     }
     const client = postgres(url, {
-      max: 1,
-      prepare: false,
-      connect_timeout: 10,
-      idle_timeout: 20,
+      ...CLIENT_OPTIONS,
     });
     return drizzlePostgresJs(client, { schema });
   });
