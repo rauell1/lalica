@@ -66,6 +66,7 @@
   },
   "overrides": {
     "@vercel/cli-config": "0.5.1",
-    "terser": "^5.51.4"
+    "terser": "^5.51.4",
+    "ws@^8.0.0": "^8.23.4"
   }
 }
